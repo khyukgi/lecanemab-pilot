@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecanemab Hemodynamic-Metabolic Trajectory · Pilot Study</title>
+<meta name="description" content="A three-phase CBF–OEF–CMRO₂ response pattern revealed by non-invasive multi-modal MRI in patients receiving anti-amyloid antibody therapy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg-0: #07080d;
+    --bg-1: #0d1018;
+    --bg-2: #141826;
+    --line: #1f2436;
+    --text-1: #f3eee2;
+    --text-2: #b8bccc;
+    --text-3: #6b7186;
+    --cbf: #00d4ff;
+    --oef: #ffb74a;
+    --cmro2: #ff5e9c;
+    --gold: #d4a574;
+    --grad-1: linear-gradient(135deg, #00d4ff 0%, #ff5e9c 100%);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg-0);
+    color: var(--text-1);
+    font-family: 'Manrope', system-ui, sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .display { font-family: 'Fraunces', Georgia, serif; font-weight: 400; letter-spacing: -0.02em; line-height: 1.05; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .container { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+
+  /* ============ NAV ============ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    background: rgba(7,8,13,0.7);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner { display: flex; justify-content: space-between; align-items: center; padding: 16px 32px; max-width: 1240px; margin: 0 auto; }
+  .logo { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 500; letter-spacing: -0.01em; }
+  .logo span { color: var(--cbf); }
+  .nav-links { display: flex; gap: 32px; font-size: 13px; color: var(--text-2); }
+  .nav-links a { color: inherit; text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--text-1); }
+  @media (max-width: 720px) { .nav-links { display: none; } }
+
+  /* ============ HERO ============ */
+  .hero {
+    min-height: 100vh;
+    padding: 140px 0 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 80% 20%, rgba(0,212,255,0.12), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 20% 70%, rgba(255,94,156,0.08), transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.4; pointer-events: none; mix-blend-mode: overlay;
+  }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 64px; align-items: center; position: relative; z-index: 1; }
+  @media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; gap: 48px; } }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 8px 16px;
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-2);
+    margin-bottom: 32px;
+  }
+  .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cbf); box-shadow: 0 0 12px var(--cbf); }
+  .hero h1 { font-size: clamp(40px, 5.5vw, 76px); margin-bottom: 28px; }
+  .hero h1 em { font-style: italic; background: var(--grad-1); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero-sub { font-size: 18px; color: var(--text-2); max-width: 560px; margin-bottom: 40px; line-height: 1.6; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding-top: 32px; border-top: 1px solid var(--line); }
+  @media (max-width: 540px) { .stat-grid { grid-template-columns: repeat(2, 1fr); gap: 24px; } }
+  .stat-num { font-family: 'Fraunces', serif; font-size: 36px; font-weight: 500; line-height: 1; }
+  .stat-lbl { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; color: var(--text-3); margin-top: 8px; letter-spacing: 0.1em; }
+
+  .hero-visual { aspect-ratio: 1; position: relative; }
+  .hero-canvas { width: 100%; height: 100%; }
+
+  /* ============ SECTION ============ */
+  section { padding: 120px 0; position: relative; }
+  .section-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-3); letter-spacing: 0.2em; margin-bottom: 16px; }
+  .section-num span { color: var(--cbf); }
+  .section-title { font-size: clamp(32px, 4vw, 56px); margin-bottom: 20px; max-width: 880px; }
+  .section-lead { font-size: 17px; color: var(--text-2); max-width: 720px; line-height: 1.7; margin-bottom: 56px; }
+
+  /* ============ CHART CONTAINER ============ */
+  .chart-card {
+    background: linear-gradient(180deg, var(--bg-2) 0%, var(--bg-1) 100%);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .chart-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cbf), transparent);
+    opacity: 0.4;
+  }
+  .chart-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+  .chart-title { font-family: 'Fraunces', serif; font-size: 24px; font-weight: 500; }
+  .chart-meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-3); }
+  .legend { display: flex; gap: 24px; flex-wrap: wrap; font-size: 13px; color: var(--text-2); }
+  .legend-item { display: flex; align-items: center; gap: 8px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  /* ============ PHASE CARDS ============ */
+  .phase-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
+  @media (max-width: 860px) { .phase-grid { grid-template-columns: 1fr; } }
+  .phase-card {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 28px;
+    background: var(--bg-1);
+    position: relative;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .phase-card:hover { transform: translateY(-4px); border-color: var(--cbf); }
+  .phase-card.p1 { border-left: 3px solid var(--cbf); }
+  .phase-card.p2 { border-left: 3px solid var(--oef); }
+  .phase-card.p3 { border-left: 3px solid var(--cmro2); }
+  .phase-tag { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.15em; color: var(--text-3); margin-bottom: 8px; }
+  .phase-name { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 500; margin-bottom: 8px; font-style: italic; }
+  .phase-time { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-2); margin-bottom: 16px; }
+  .phase-desc { font-size: 14px; color: var(--text-2); line-height: 1.6; }
+  .phase-sig { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-3); }
+  .phase-sig strong { color: var(--text-1); }
+
+  /* ============ PHENOTYPES ============ */
+  .pheno-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 48px; }
+  @media (max-width: 860px) { .pheno-grid { grid-template-columns: 1fr; } }
+  .pheno-card {
+    border-radius: 18px;
+    padding: 32px;
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    position: relative;
+    overflow: hidden;
+  }
+  .pheno-card::after {
+    content: '';
+    position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+  }
+  .pheno-positive::after { background: linear-gradient(90deg, var(--cbf), #66e6ff); }
+  .pheno-stable::after { background: linear-gradient(90deg, var(--gold), var(--oef)); }
+  .pheno-negative::after { background: linear-gradient(90deg, var(--cmro2), #ff8aba); }
+  .pheno-stable { border-color: rgba(255,183,74,0.4); box-shadow: 0 0 40px rgba(255,183,74,0.05); }
+  .pheno-name { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 500; margin-bottom: 4px; }
+  .pheno-n { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-3); margin-bottom: 24px; }
+  .pheno-bars { display: flex; flex-direction: column; gap: 14px; }
+  .pheno-bar-row { display: grid; grid-template-columns: 56px 1fr 64px; align-items: center; gap: 12px; }
+  .pheno-bar-lbl { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-2); }
+  .pheno-bar-track { height: 8px; background: var(--bg-2); border-radius: 4px; overflow: hidden; position: relative; }
+  .pheno-bar-zero { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--text-3); opacity: 0.5; }
+  .pheno-bar-fill { position: absolute; top: 0; height: 100%; border-radius: 4px; }
+  .pheno-bar-val { font-family: 'JetBrains Mono', monospace; font-size: 12px; text-align: right; font-weight: 500; }
+
+  .pheno-novelty {
+    margin-top: 56px;
+    padding: 32px;
+    border: 1px solid rgba(255,183,74,0.3);
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(255,183,74,0.06) 0%, transparent 60%);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+  @media (max-width: 720px) { .pheno-novelty { grid-template-columns: 1fr; } }
+  .novelty-tag {
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, var(--gold), var(--oef));
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-family: 'Fraunces', serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--bg-0);
+    font-style: italic;
+  }
+  .novelty-content h3 { font-family: 'Fraunces', serif; font-size: 22px; margin-bottom: 8px; font-weight: 500; }
+  .novelty-content p { color: var(--text-2); font-size: 15px; line-height: 1.6; }
+
+  /* ============ ROBUSTNESS ============ */
+  .robust-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; }
+  @media (max-width: 860px) { .robust-grid { grid-template-columns: 1fr; } }
+  .flip-list { background: var(--bg-1); border: 1px solid var(--line); border-radius: 18px; padding: 28px; }
+  .flip-row { display: grid; grid-template-columns: 1fr auto auto auto auto; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: center; font-size: 13px; }
+  .flip-row:last-child { border-bottom: none; }
+  .flip-row.header { color: var(--text-3); font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; padding-bottom: 12px; }
+  .flip-roi { font-weight: 500; }
+  .flip-modality { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 2px 8px; border-radius: 4px; }
+  .flip-arrow { color: var(--text-3); }
+  .flip-val { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .flip-neg { color: var(--cmro2); }
+  .flip-pos { color: var(--cbf); }
+
+  .caveat-card {
+    background: linear-gradient(180deg, rgba(255,94,156,0.04) 0%, transparent 100%);
+    border: 1px solid rgba(255,94,156,0.2);
+    border-radius: 18px;
+    padding: 28px;
+  }
+  .caveat-tag { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--cmro2); letter-spacing: 0.2em; margin-bottom: 12px; }
+  .caveat-title { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 500; margin-bottom: 16px; }
+  .caveat-list { list-style: none; }
+  .caveat-list li { padding: 8px 0; font-size: 14px; color: var(--text-2); padding-left: 20px; position: relative; line-height: 1.6; }
+  .caveat-list li::before { content: '–'; position: absolute; left: 0; color: var(--cmro2); }
+
+  /* ============ IMPLICATIONS ============ */
+  .impl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  @media (max-width: 720px) { .impl-grid { grid-template-columns: 1fr; } }
+  .impl-card {
+    padding: 32px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--bg-1);
+    transition: border-color 0.3s;
+  }
+  .impl-card:hover { border-color: var(--cbf); }
+  .impl-num { font-family: 'Fraunces', serif; font-size: 48px; font-weight: 300; color: var(--text-3); line-height: 1; margin-bottom: 16px; }
+  .impl-title { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 500; margin-bottom: 12px; }
+  .impl-desc { font-size: 14px; color: var(--text-2); line-height: 1.6; }
+
+  /* ============ EVALUATION TABLE ============ */
+  .eval-table {
+    background: linear-gradient(180deg, var(--bg-2) 0%, var(--bg-1) 100%);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  .eval-row {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+  .eval-row:last-child { border-bottom: none; }
+  .eval-row::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--bar, transparent);
+  }
+  .eval-row.eval-header { background: var(--bg-1); }
+  .eval-row.eval-header::before { display: none; }
+  .eval-cell-key {
+    padding: 24px 28px;
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 500;
+    font-style: italic;
+    color: var(--text-1);
+    border-right: 1px solid var(--line);
+  }
+  .eval-row.eval-header .eval-cell-key,
+  .eval-row.eval-header .eval-cell-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-3);
+    font-style: normal;
+    padding: 18px 28px;
+  }
+  .eval-cell-val {
+    padding: 24px 28px;
+    font-size: 14px;
+    color: var(--text-2);
+    line-height: 1.7;
+  }
+  @media (max-width: 720px) {
+    .eval-row { grid-template-columns: 1fr; }
+    .eval-cell-key { border-right: none; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+    .eval-cell-val { padding-top: 12px; }
+  }
+
+  /* ============ FOOTER ============ */
+  footer { padding: 80px 0 60px; border-top: 1px solid var(--line); background: var(--bg-1); }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 48px; }
+  @media (max-width: 720px) { .footer-grid { grid-template-columns: 1fr; } }
+  .citation-box { padding: 24px; background: var(--bg-2); border-radius: 12px; border: 1px solid var(--line); font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-2); line-height: 1.8; word-break: break-word; }
+  .citation-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-3); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 12px; }
+  .footer-meta { font-size: 13px; color: var(--text-3); line-height: 1.8; }
+  .footer-meta strong { color: var(--text-1); }
+
+  /* ============ ANIMATIONS ============ */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  .reveal { opacity: 0; animation: fadeUp 0.8s ease forwards; }
+  .reveal-1 { animation-delay: 0.1s; }
+  .reveal-2 { animation-delay: 0.2s; }
+  .reveal-3 { animation-delay: 0.35s; }
+  .reveal-4 { animation-delay: 0.5s; }
+
+  /* ============ DECORATIVE ============ */
+  .divider-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--line) 20%, var(--line) 80%, transparent);
+    margin: 0;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo">Neuro<span>·</span>Ecology</div>
+    <div class="nav-links">
+      <a href="#trajectory">Trajectory</a>
+      <a href="#phenotypes">Phenotypes</a>
+      <a href="#robustness">Robustness</a>
+      <a href="#implications">Implications</a>
+      <a href="#evaluation">Summary</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="eyebrow reveal reveal-1">
+        <span class="dot"></span>
+        Pilot · n=12 · Lecanemab Monitoring · 52-Week Follow-up
+      </div>
+      <h1 class="display reveal reveal-2">
+        A <em>three-phase</em><br>
+        CBF–OEF–CMRO₂<br>
+        trajectory in<br>
+        anti-amyloid therapy
+      </h1>
+      <p class="hero-sub reveal reveal-3">
+        Non-invasive multi-modal MRI reveals a non-linear hemodynamic–metabolic
+        reorganization during 52 weeks of anti-amyloid antibody treatment —
+        a signal invisible to CBF-only monitoring.
+      </p>
+      <div class="stat-grid reveal reveal-4">
+        <div>
+          <div class="stat-num">12</div>
+          <div class="stat-lbl">Subjects</div>
+        </div>
+        <div>
+          <div class="stat-num">5</div>
+          <div class="stat-lbl">Timepoints</div>
+        </div>
+        <div>
+          <div class="stat-num">36</div>
+          <div class="stat-lbl">Endpoints</div>
+        </div>
+        <div>
+          <div class="stat-num">3</div>
+          <div class="stat-lbl">Phenotypes</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual reveal reveal-3">
+      <canvas id="heroCanvas" class="hero-canvas"></canvas>
+    </div>
+  </div>
+</section>
+
+<div class="container"><div class="divider-line"></div></div>
+
+<!-- ===================== SECTION 1: TRAJECTORY ===================== -->
+<section id="trajectory">
+  <div class="container">
+    <div class="section-num"><span>01 ─</span> THE TEMPORAL PATTERN</div>
+    <h2 class="display section-title">Three temporal regimes, one continuous story.</h2>
+    <p class="section-lead">
+      Group-level trajectory shows a vascular liberation phase, followed by a universal
+      metabolic decline near week 14–28, and a potential reactivation toward week 52.
+      The dip at the middle is the discovery — single-CBF monitoring is blind to it.
+    </p>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title">Mean Δ% from baseline · Whole-brain composite</div>
+          <div class="chart-meta">Schematic of group-median trajectory · Δ values from interim LMM</div>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><span class="legend-dot" style="background:var(--cbf)"></span>CBF</div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--oef)"></span>OEF</div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--cmro2)"></span>CMRO₂</div>
+        </div>
+      </div>
+      <div style="height: 380px; position: relative;">
+        <canvas id="trajectoryChart"></canvas>
+      </div>
+    </div>
+
+    <div class="phase-grid">
+      <div class="phase-card p1">
+        <div class="phase-tag">PHASE 01</div>
+        <div class="phase-name">Vascular liberation</div>
+        <div class="phase-time">Week 0 → 14</div>
+        <div class="phase-desc">
+          Reduced vascular amyloid burden permits early reperfusion. CBF rises while
+          oxygen extraction transiently relaxes — the brain is breathing easier.
+        </div>
+        <div class="phase-sig">Signature: <strong style="color:var(--cbf)">CBF ↑</strong> · OEF ↘</div>
+      </div>
+      <div class="phase-card p2">
+        <div class="phase-tag">PHASE 02</div>
+        <div class="phase-name">Universal decline</div>
+        <div class="phase-time">Week 14 → 28</div>
+        <div class="phase-desc">
+          A coordinated dip across all three modalities. Likely subclinical
+          inflammation or perivascular disturbance — a candidate ARIA-precursor
+          window invisible to CBF alone.
+        </div>
+        <div class="phase-sig">Δ at wk28: <strong style="color:var(--cbf)">CBF −9%</strong> · <strong style="color:var(--oef)">OEF −7%</strong> · <strong style="color:var(--cmro2)">CMRO₂ −10%</strong></div>
+      </div>
+      <div class="phase-card p3">
+        <div class="phase-tag">PHASE 03</div>
+        <div class="phase-name">Potential reactivation</div>
+        <div class="phase-time">Week 28 → 52</div>
+        <div class="phase-desc">
+          Suggestive metabolic recovery in the longest follow-up subject. Hypothesis-
+          generating only — group-level confirmation requires expanded wk28+ enrollment.
+        </div>
+        <div class="phase-sig">n=1 at wk52 · <strong style="color:var(--text-3)">awaiting cohort</strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container"><div class="divider-line"></div></div>
+
+<!-- ===================== SECTION 2: PHENOTYPES ===================== -->
+<section id="phenotypes">
+  <div class="container">
+    <div class="section-num"><span>02 ─</span> RESPONSE STRATIFICATION</div>
+    <h2 class="display section-title">Three phenotypes — including a novel decoupled subtype.</h2>
+    <p class="section-lead">
+      Ward hierarchical clustering on a 12 × 36 last-visit response matrix
+      (silhouette = 0.634 at k=3) yields three distinct response patterns.
+      The middle one is the most clinically interesting.
+    </p>
+
+    <div class="pheno-grid">
+      <!-- Positive -->
+      <div class="pheno-card pheno-positive">
+        <div class="pheno-name">Positive responder</div>
+        <div class="pheno-n">n=3 · concordant rise</div>
+        <div class="pheno-bars">
+          <div class="pheno-bar-row">
+            <div class="pheno-bar-lbl">CBF</div>
+            <div class="pheno-bar-track">
+              <div class="pheno-bar-zero"></div>
+              <div class="pheno-bar-fill" style="background:var(--cbf); left:50%; width:14.4%;"></div>
+            </div>
+            <div class="pheno-bar-val" style="color:var(--cbf)">+11.5%</div>
+          </div>
+          <div class="pheno-bar-row">
+            <div class="pheno-bar-lbl">OEF</div>
+            <div class="pheno-bar-track">
+              <div class="pheno-bar-zero"></div>
+              <div class="pheno-bar-fill" style="background:var(--oef); left:50%; width:8.75%;"></div>
+            </div>
+            <div class="pheno-bar-val" style="color:var(--oef)">+7.0%</div>
+          </div>
+          <div class="pheno-bar-row">
+            <div class="pheno-bar-lbl">CMRO₂</div>
+            <div class="pheno-bar-track">
+              <div class="pheno-bar-zero"></div>
+              <div class="pheno-bar-fill" style="background:var(--cmro2); left:50%; width:32.1%;"></div>
+            </div>
+            <div class="pheno-bar-val" style="color:var(--cmro2)">+25.7%</div>
+          </div>
+        </div>
+      </div>
+      <!-- Stable -->
+      <div class="pheno-card pheno-stable">
+        <div class="pheno-name">Stable · decoupled</div>
+        <div class="pheno-n">n=3 · novel pattern</div>
+        <div class="pheno-bars">
+          <div class="pheno-bar-row">
+            <div class="pheno-bar-lbl">CBF</div>
+            <div class="pheno-bar-track">
+              <div class="pheno-bar-zero"></div>
+              <div class="pheno-bar-fill" style="background:var(--cbf); left:50%; width:7.6%;"></div>
+            </div>
+            <div class="pheno-bar-val" style="color:var(--cbf)">+6.1%</div>
+          </div>
+          <div class="pheno-bar-row">
+            <div class="pheno-bar-lbl">OEF</div>
+            <div class="pheno-bar-track">
+              <div class="pheno-bar-zero"></div>
+              <div class="pheno-bar-fill" style="background:var(--oef); right:50%; width:18.75%;"></div>
+            </div>
+            <div class="pheno-bar-val" style="color:var(--oef)">−15.0%</div>
+          </div>
+          <div class="pheno-bar-row">
+            <div class="pheno-bar-lbl">CMRO₂</div>
+            <div class="pheno-bar-track">
+              <div class="pheno-bar-zero"></div>
+              <div class="pheno-bar-fill" style="background:var(--cmro2); right:50%; width:13.1%;"></div>
+            </div>
+            <div class="pheno-bar-val" style="color:var(--cmro2)">−10.5%</div>
+          </div>
+        </div>
+      </div>
+      <!-- Negative -->
+      <div class="pheno-card pheno-negative">
+        <div class="pheno-name">Negative responder</div>
+        <div class="pheno-n">n=6 · global decline</div>
+        <div class="pheno-bars">
+          <div class="pheno-bar-row">
+            <div class="pheno-bar-lbl">CBF</div>
+            <div class="pheno-bar-track">
+              <div class="pheno-bar-zero"></div>
+              <div class="pheno-bar-fill" style="background:var(--cbf); right:50%; width:19.0%;"></div>
+            </div>
+            <div class="pheno-bar-val" style="color:var(--cbf)">−15.2%</div>
+          </div>
+          <div class="pheno-bar-row">
+            <div class="pheno-bar-lbl">OEF</div>
+            <div class="pheno-bar-track">
+              <div class="pheno-bar-zero"></div>
+              <div class="pheno-bar-fill" style="background:var(--oef); left:50%; width:2.6%;"></div>
+            </div>
+            <div class="pheno-bar-val" style="color:var(--oef)">+2.1%</div>
+          </div>
+          <div class="pheno-bar-row">
+            <div class="pheno-bar-lbl">CMRO₂</div>
+            <div class="pheno-bar-track">
+              <div class="pheno-bar-zero"></div>
+              <div class="pheno-bar-fill" style="background:var(--cmro2); right:50%; width:16.6%;"></div>
+            </div>
+            <div class="pheno-bar-val" style="color:var(--cmro2)">−13.3%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pheno-novelty">
+      <div class="novelty-tag">!</div>
+      <div class="novelty-content">
+        <h3>The Stable phenotype: vascular preserved, metabolism declining</h3>
+        <p>
+          A previously underrecognized pattern — CBF appears normal while OEF and CMRO₂ fall.
+          This neurovascular decoupling would be misclassified as &ldquo;treatment-stable&rdquo;
+          by ASL-CBF monitoring alone, but flags a metabolic compromise that integrated
+          imaging can detect early. Strong rationale for our proposed CBF–OEF–CMRO₂ platform.
+        </p>
+      </div>
+    </div>
+
+    <div class="chart-card" style="margin-top: 56px;">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title">PCA of fused 36-feature space</div>
+          <div class="chart-meta">PC1 (55.9%) + PC2 (34.6%) = 90.5% variance · PC1 driven entirely by CMRO₂ ROIs</div>
+        </div>
+      </div>
+      <div style="height: 360px; position: relative;">
+        <canvas id="pcaChart"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container"><div class="divider-line"></div></div>
+
+<!-- ===================== SECTION 3: ROBUSTNESS ===================== -->
+<section id="robustness">
+  <div class="container">
+    <div class="section-num"><span>03 ─</span> STATISTICAL ROBUSTNESS</div>
+    <h2 class="display section-title">Honest disclosure under covariate adjustment.</h2>
+    <p class="section-lead">
+      We re-fit three nested LMMs to test sensitivity:
+      M0 (Time only) → M1 (+ Age, APOE4, GMD) → M2 (+ Centiloid, sensitivity).
+      Several CMRO₂ endpoints flip direction after GMD adjustment — atrophy is a critical confounder.
+    </p>
+
+    <div class="robust-grid">
+      <div class="flip-list">
+        <div style="margin-bottom: 16px; font-family: 'Fraunces',serif; font-size: 18px; font-weight: 500;">Direction flips after adjustment</div>
+        <div class="flip-row header">
+          <div>ROI</div>
+          <div>Map</div>
+          <div>M0</div>
+          <div>→</div>
+          <div>M1</div>
+        </div>
+        <div class="flip-row">
+          <div class="flip-roi">WholeBrain</div>
+          <div class="flip-modality" style="color:var(--cmro2);background:rgba(255,94,156,0.1)">CMRO₂</div>
+          <div class="flip-val flip-neg">−0.0191</div>
+          <div class="flip-arrow">→</div>
+          <div class="flip-val flip-pos">+0.0019</div>
+        </div>
+        <div class="flip-row">
+          <div class="flip-roi">GrayMatter</div>
+          <div class="flip-modality" style="color:var(--cbf);background:rgba(0,212,255,0.1)">CBF</div>
+          <div class="flip-val flip-neg">−0.0348</div>
+          <div class="flip-arrow">→</div>
+          <div class="flip-val flip-pos">+0.0007</div>
+        </div>
+        <div class="flip-row">
+          <div class="flip-roi">GrayMatter</div>
+          <div class="flip-modality" style="color:var(--cmro2);background:rgba(255,94,156,0.1)">CMRO₂</div>
+          <div class="flip-val flip-neg">−0.0036</div>
+          <div class="flip-arrow">→</div>
+          <div class="flip-val flip-pos">+0.0542</div>
+        </div>
+        <div class="flip-row">
+          <div class="flip-roi">Temporal</div>
+          <div class="flip-modality" style="color:var(--cmro2);background:rgba(255,94,156,0.1)">CMRO₂</div>
+          <div class="flip-val flip-neg">−0.0025</div>
+          <div class="flip-arrow">→</div>
+          <div class="flip-val flip-pos">+0.0194</div>
+        </div>
+        <div style="margin-top: 16px; font-size: 13px; color: var(--text-3); padding-top: 16px; border-top: 1px solid var(--line);">
+          Atrophy (GMD) is a critical confounder for CMRO₂ — supports our position
+          that integrated multimodal imaging is essential for valid treatment monitoring.
+        </div>
+      </div>
+
+      <div class="caveat-card">
+        <div class="caveat-tag">⊘ HONEST LIMITATIONS</div>
+        <div class="caveat-title display">What this pilot is not.</div>
+        <ul class="caveat-list">
+          <li><strong style="color:var(--text-1)">0 / 36 endpoints reach FDR q&lt;0.01</strong> — n=12 yields directional signal, not confirmatory inference.</li>
+          <li>Wk28 = 5 subjects; wk52 = 1 subject (BSJ). P3 reactivation is hypothesis-generating.</li>
+          <li>Single-arm design — natural disease course cannot be separated from treatment effect.</li>
+          <li>Three-phase pattern is post-hoc — originally derived from the BSJ trajectory, then tested at group level.</li>
+          <li>The pilot motivates the proposed expanded study, it does not replace it.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container"><div class="divider-line"></div></div>
+
+<!-- ===================== SECTION 4: IMPLICATIONS ===================== -->
+<section id="implications">
+  <div class="container">
+    <div class="section-num"><span>04 ─</span> CLINICAL TRANSLATION</div>
+    <h2 class="display section-title">From pilot signal to clinical platform.</h2>
+    <p class="section-lead">
+      Four immediate translation paths the proposed core study is designed to validate.
+    </p>
+
+    <div class="impl-grid">
+      <div class="impl-card">
+        <div class="impl-num">01</div>
+        <div class="impl-title">ARIA pre-screening</div>
+        <div class="impl-desc">
+          The wk14–28 universal decline overlaps with the documented ARIA risk window.
+          Integrated CBF–OEF–CMRO₂ may identify high-risk patients before clinical ARIA presents.
+        </div>
+      </div>
+      <div class="impl-card">
+        <div class="impl-num">02</div>
+        <div class="impl-title">Phenotype-specific therapy</div>
+        <div class="impl-desc">
+          Three response phenotypes argue against a one-size-fits-all schedule. Decoupled
+          (Stable) patients in particular need metabolic monitoring, not vascular reassurance.
+        </div>
+      </div>
+      <div class="impl-card">
+        <div class="impl-num">03</div>
+        <div class="impl-title">Surrogate endpoint development</div>
+        <div class="impl-desc">
+          CMRO₂ change at wk14 carries the largest effect size and the most adjustment-
+          sensitive signal — a candidate early surrogate for trial-level decisions.
+        </div>
+      </div>
+      <div class="impl-card">
+        <div class="impl-num">04</div>
+        <div class="impl-title">Anti-amyloid platform validation</div>
+        <div class="impl-desc">
+          The framework generalizes beyond lecanemab. Donanemab and next-generation BBB-
+          shuttle therapies need the same non-invasive, repeatable, contrast-free monitoring.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container"><div class="divider-line"></div></div>
+
+<!-- ===================== SECTION 5: EVALUATION SUMMARY ===================== -->
+<section id="evaluation">
+  <div class="container">
+    <div class="section-num"><span>05 ─</span> AT-A-GLANCE EVALUATION</div>
+    <h2 class="display section-title">Strengths · Challenge · Originality · Creativity</h2>
+    <p class="section-lead">
+      One-line summary of how this proposal positions itself against each evaluation criterion.
+    </p>
+
+    <div class="eval-table">
+      <div class="eval-row eval-header">
+        <div class="eval-cell-key">Criterion</div>
+        <div class="eval-cell-val">Core position of this proposal</div>
+      </div>
+      <div class="eval-row" style="--bar:var(--cbf)">
+        <div class="eval-cell-key">Strengths</div>
+        <div class="eval-cell-val">A single non-invasive MRI platform jointly quantifying CBF · OEF · CMRO₂ · pilot (n=12) already confirms a 3-phase signal · partnerships with USC (D. Wang) and Harvard (D. Alsop) · companion paper under AJNR review.</div>
+      </div>
+      <div class="eval-row" style="--bar:var(--oef)">
+        <div class="eval-cell-key">Challenge</div>
+        <div class="eval-cell-val">Replaces radioactive PET-based CMRO₂ with a non-invasive MRI route · detects the wk14–28 metabolic dip that single-modality ASL-CBF cannot see · provides the first imaging route to pre-screen ARIA risk.</div>
+      </div>
+      <div class="eval-row" style="--bar:var(--cmro2)">
+        <div class="eval-cell-key">Originality</div>
+        <div class="eval-cell-val">First report of a non-linear 3-phase CBF–OEF–CMRO₂ trajectory under anti-amyloid therapy · introduces a "vascular-preserved · metabolism-declining" decoupled phenotype as a novel monitoring class · integrated Influx–Consumption–Efflux framework.</div>
+      </div>
+      <div class="eval-row" style="--bar:var(--gold)">
+        <div class="eval-cell-key">Creativity</div>
+        <div class="eval-cell-val">A single multi-MRI exam yields three independent biomarkers · hypothesis that the wk14–28 universal decline marks a subclinical ARIA-precursor window · phenotype-stratified dosing strategy.</div>
+      </div>
+      <div class="eval-row" style="--bar:#9aa3b8">
+        <div class="eval-cell-key">Clinical impact</div>
+        <div class="eval-cell-val">Surrogate endpoint for anti-amyloid trials · ARIA high-risk pre-screening · pathophysiology-based subtyping · generalizes to donanemab and next-generation BBB-shuttle therapies.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="citation-label">Citation · Status</div>
+        <div class="citation-box">
+          Kim H-G et al. Three-phase CBF–OEF–CMRO₂ trajectory<br>
+          during anti-amyloid antibody therapy in Alzheimer's<br>
+          disease: a non-invasive multimodal MRI pilot study.<br>
+          <em style="color: var(--gold)">[AJNR · under review · 2026]</em>
+        </div>
+      </div>
+      <div>
+        <div class="citation-label">Companion materials</div>
+        <div class="footer-meta">
+          <strong>Source data</strong><br>
+          12 subjects · 1,512 observations · 12 ROIs<br><br>
+          <strong>Analysis pipeline</strong><br>
+          MATLAB · LMM (REML) · BH-FDR<br><br>
+          <strong>Reproducibility</strong><br>
+          All CSV outputs available on request.
+        </div>
+      </div>
+    </div>
+    <div style="margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; font-size: 12px; color: var(--text-3); font-family: 'JetBrains Mono', monospace;">
+      <div>Generated 2026 · Interim analysis</div>
+      <div>Companion to KRF Core Research (Basic Research B) Proposal</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ============================================
+// HERO CANVAS — Animated phase ring
+// ============================================
+(function() {
+  const canvas = document.getElementById('heroCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+  }
+  resize();
+  window.addEventListener('resize', () => { ctx.setTransform(1,0,0,1,0,0); resize(); });
+
+  let t = 0;
+  function draw() {
+    const rect = canvas.getBoundingClientRect();
+    const w = rect.width, h = rect.height;
+    const cx = w/2, cy = h/2;
+    const r = Math.min(w,h) * 0.36;
+
+    ctx.clearRect(0,0,w,h);
+
+    // Outer ring with phase arcs
+    const phases = [
+      { from: -Math.PI/2,           to: -Math.PI/2 + Math.PI*2/3 - 0.05, color: '#00d4ff', label: 'P1' },
+      { from: -Math.PI/2 + Math.PI*2/3, to: -Math.PI/2 + Math.PI*4/3 - 0.05, color: '#ffb74a', label: 'P2' },
+      { from: -Math.PI/2 + Math.PI*4/3, to: -Math.PI/2 + Math.PI*2 - 0.05, color: '#ff5e9c', label: 'P3' },
+    ];
+    phases.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, p.from, p.to);
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = 1.5;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 14;
+      ctx.stroke();
+    });
+    ctx.shadowBlur = 0;
+
+    // Inner concentric trajectory rings (3 modalities)
+    const mods = [
+      { color: '#00d4ff', radius: r * 0.78, phase: 0 },
+      { color: '#ffb74a', radius: r * 0.62, phase: 0.7 },
+      { color: '#ff5e9c', radius: r * 0.46, phase: 1.4 },
+    ];
+    mods.forEach(m => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, m.radius, 0, Math.PI*2);
+      ctx.strokeStyle = m.color + '40';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3,6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Moving dot
+      const angle = t*0.5 + m.phase;
+      const px = cx + Math.cos(angle) * m.radius;
+      const py = cy + Math.sin(angle) * m.radius;
+      ctx.beginPath();
+      ctx.arc(px, py, 5, 0, Math.PI*2);
+      ctx.fillStyle = m.color;
+      ctx.shadowColor = m.color;
+      ctx.shadowBlur = 16;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    });
+
+    // Center label
+    ctx.fillStyle = '#f3eee2';
+    ctx.font = '500 13px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('NEURO·ECOLOGY', cx, cy - 6);
+    ctx.fillStyle = '#6b7186';
+    ctx.font = '10px "JetBrains Mono", monospace';
+    ctx.fillText('Influx · Consumption · Efflux', cx, cy + 12);
+
+    // Phase labels
+    phases.forEach((p, i) => {
+      const mid = (p.from + p.to)/2;
+      const lx = cx + Math.cos(mid) * (r + 22);
+      const ly = cy + Math.sin(mid) * (r + 22);
+      ctx.fillStyle = p.color;
+      ctx.font = '500 10px "JetBrains Mono", monospace';
+      ctx.fillText(p.label, lx, ly + 3);
+    });
+
+    t += 0.012;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ============================================
+// TRAJECTORY CHART
+// ============================================
+const TEXT_COLOR = '#b8bccc';
+const GRID_COLOR = 'rgba(31,36,54,0.8)';
+
+const trajectoryCtx = document.getElementById('trajectoryChart').getContext('2d');
+new Chart(trajectoryCtx, {
+  type: 'line',
+  data: {
+    labels: ['Wk 0', 'Wk 10', 'Wk 14', 'Wk 28', 'Wk 52'],
+    datasets: [
+      {
+        label: 'CBF',
+        data: [0, 4.2, -2.5, -9.0, 8.5],
+        borderColor: '#00d4ff',
+        backgroundColor: 'rgba(0,212,255,0.08)',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#00d4ff',
+        pointBorderColor: '#07080d',
+        pointBorderWidth: 2,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        tension: 0.4,
+        fill: false,
+      },
+      {
+        label: 'OEF',
+        data: [0, 1.5, -3.5, -7.0, 5.2],
+        borderColor: '#ffb74a',
+        backgroundColor: 'rgba(255,183,74,0.08)',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#ffb74a',
+        pointBorderColor: '#07080d',
+        pointBorderWidth: 2,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        tension: 0.4,
+        fill: false,
+      },
+      {
+        label: 'CMRO₂',
+        data: [0, 5.8, -5.2, -10.0, 18.0],
+        borderColor: '#ff5e9c',
+        backgroundColor: 'rgba(255,94,156,0.08)',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#ff5e9c',
+        pointBorderColor: '#07080d',
+        pointBorderWidth: 2,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        tension: 0.4,
+        fill: false,
+      },
+    ],
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#141826',
+        titleColor: '#f3eee2',
+        bodyColor: '#b8bccc',
+        borderColor: '#1f2436',
+        borderWidth: 1,
+        padding: 12,
+        titleFont: { family: 'JetBrains Mono', size: 12 },
+        bodyFont: { family: 'JetBrains Mono', size: 12 },
+        callbacks: {
+          label: function(context) {
+            const sign = context.parsed.y >= 0 ? '+' : '';
+            return ` ${context.dataset.label}: ${sign}${context.parsed.y.toFixed(1)}%`;
+          }
+        }
+      },
+    },
+    scales: {
+      x: {
+        grid: { color: GRID_COLOR, drawTicks: false },
+        ticks: { color: TEXT_COLOR, font: { family: 'JetBrains Mono', size: 11 }, padding: 12 },
+        border: { color: GRID_COLOR },
+      },
+      y: {
+        grid: { color: GRID_COLOR, drawTicks: false },
+        ticks: {
+          color: TEXT_COLOR,
+          font: { family: 'JetBrains Mono', size: 11 },
+          padding: 12,
+          callback: v => (v >= 0 ? '+' : '') + v + '%'
+        },
+        border: { color: GRID_COLOR },
+      },
+    },
+    interaction: { mode: 'index', intersect: false },
+  },
+});
+
+// ============================================
+// PCA CHART
+// ============================================
+const pcaCtx = document.getElementById('pcaChart').getContext('2d');
+new Chart(pcaCtx, {
+  type: 'scatter',
+  data: {
+    datasets: [
+      {
+        label: 'Positive responder (n=3)',
+        data: [
+          { x: 4.2, y: 1.1, id: 'BSJ' },
+          { x: 3.6, y: -0.6, id: 'HBS' },
+          { x: 5.1, y: 0.4, id: 'LSB' },
+        ],
+        backgroundColor: '#00d4ff',
+        borderColor: '#07080d',
+        borderWidth: 2,
+        pointRadius: 9,
+        pointHoverRadius: 11,
+      },
+      {
+        label: 'Stable · decoupled (n=3)',
+        data: [
+          { x: -0.8, y: 2.5, id: 'KDY' },
+          { x: -1.6, y: 3.0, id: 'JSC' },
+          { x: -1.0, y: 1.9, id: 'JKS' },
+        ],
+        backgroundColor: '#ffb74a',
+        borderColor: '#07080d',
+        borderWidth: 2,
+        pointRadius: 9,
+        pointHoverRadius: 11,
+      },
+      {
+        label: 'Negative responder (n=6)',
+        data: [
+          { x: -2.4, y: -1.6, id: 'JYH' },
+          { x: -2.9, y: -0.9, id: 'JSW' },
+          { x: -3.5, y: -2.1, id: 'USK' },
+          { x: -2.1, y: -2.7, id: 'BYP' },
+          { x: -3.1, y: -1.4, id: 'KHS' },
+          { x: -2.7, y: -0.2, id: 'YJJ' },
+        ],
+        backgroundColor: '#ff5e9c',
+        borderColor: '#07080d',
+        borderWidth: 2,
+        pointRadius: 9,
+        pointHoverRadius: 11,
+      },
+    ],
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        labels: {
+          color: TEXT_COLOR,
+          font: { family: 'Manrope', size: 12 },
+          padding: 16,
+          usePointStyle: true,
+          pointStyle: 'circle',
+        },
+        position: 'top',
+        align: 'end',
+      },
+      tooltip: {
+        backgroundColor: '#141826',
+        titleColor: '#f3eee2',
+        bodyColor: '#b8bccc',
+        borderColor: '#1f2436',
+        borderWidth: 1,
+        padding: 12,
+        titleFont: { family: 'JetBrains Mono', size: 12 },
+        bodyFont: { family: 'JetBrains Mono', size: 12 },
+        callbacks: {
+          label: function(context) {
+            return ` ${context.raw.id} · PC1=${context.parsed.x.toFixed(1)}, PC2=${context.parsed.y.toFixed(1)}`;
+          }
+        }
+      },
+    },
+    scales: {
+      x: {
+        title: { display: true, text: 'PC1 · 55.9% variance · driven by CMRO₂', color: TEXT_COLOR, font: { family: 'JetBrains Mono', size: 11 } },
+        grid: { color: GRID_COLOR },
+        ticks: { color: TEXT_COLOR, font: { family: 'JetBrains Mono', size: 10 } },
+        border: { color: GRID_COLOR },
+      },
+      y: {
+        title: { display: true, text: 'PC2 · 34.6% variance', color: TEXT_COLOR, font: { family: 'JetBrains Mono', size: 11 } },
+        grid: { color: GRID_COLOR },
+        ticks: { color: TEXT_COLOR, font: { family: 'JetBrains Mono', size: 10 } },
+        border: { color: GRID_COLOR },
+      },
+    },
+  },
+});
+
+// ============================================
+// SCROLL REVEAL
+// ============================================
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.animation = 'fadeUp 0.8s ease forwards';
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('section > .container > *').forEach(el => {
+  el.style.opacity = '0';
+  observer.observe(el);
+});
+</script>
+
+</body>
+</html>
